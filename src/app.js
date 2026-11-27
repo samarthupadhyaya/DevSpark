@@ -1,18 +1,59 @@
-const express=require("express");
-const app=express();
+const express = require("express");
+const { adminAuth, userAdmin } = require("./middlewares/auth");
+const {
+  createUserTable,
+  createUser,
+  findByEmail,
+  findAll,
+} = require("./models/User.model");
+const app = express();
+const pool = require("./config/Database");
 
-app.use('/',(req,res)=>{
-    res.send("hello from namaste samarth updhyaya");
-})
+app.use(express.json());
 
-app.use("/hello",(req,res)=>{
-    res.send("my name is samarth")
-})
-
-app.use("/test",(req,res)=>{
-   res.send("hello from the server");
-})
-
-app.listen(3000,()=>{
-    console.log("my server is successfully run on port 3000");
+app.post("/signup", async (req, res) => {
+  try {
+    console.log(req.body);
+    const user = await createUser(req.body);
+    res.send("user added successfully");
+  } catch (err) {
+    res.status(400).send("Error saving the user: " + err.message);
+  }
 });
+
+//get user by EMail
+app.get("/user", async (req, res) => {
+  const userEmail = req.body.emailId;
+  try {
+    const user = await findByEmail(userEmail);
+    if (user.length === 0) {
+      res.status(400).send("user not found");
+    } else {
+      res.send(user);
+    }
+  } catch (err) {
+    res.status(400).send("somethign went wrong");
+  }
+});
+
+//feed API:get all users from DB.
+app.get("/feed", async (req, res) => {
+  try {
+    const users = await findAll();
+    res.send(users);
+  } catch (err) {
+    res.status(400).send("something went wrong");
+  }
+});
+
+pool
+  .connect()
+  .then(async (client) => {
+    client.release();
+    console.log("Database connected...");
+    await createUserTable();
+    app.listen(3000, () => {
+      console.log(`my server is successfully run on port 3000`);
+    });
+  })
+  .catch((err) => console.error("DB connection failed:", err.message));
