@@ -44,4 +44,12 @@ const findAll = async () => {
   return result.rows;
 };
 
-module.exports = { createUserTable, createUser, findByEmail, findAll };
+const RecordDlt = async (id) => {
+  const result = await pool.query(
+    `DELETE FROM users WHERE id = $1 RETURNING id`,
+    [id]
+  );
+  return result.rowCount; 
+};
+
+module.exports = { createUserTable, createUser, findByEmail, findAll,RecordDlt };

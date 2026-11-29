@@ -5,6 +5,7 @@ const {
   createUser,
   findByEmail,
   findAll,
+  RecordDlt,
 } = require("./models/User.model");
 const app = express();
 const pool = require("./config/Database");
@@ -13,7 +14,6 @@ app.use(express.json());
 
 app.post("/signup", async (req, res) => {
   try {
-    console.log(req.body);
     const user = await createUser(req.body);
     res.send("user added successfully");
   } catch (err) {
@@ -43,6 +43,24 @@ app.get("/feed", async (req, res) => {
     res.send(users);
   } catch (err) {
     res.status(400).send("something went wrong");
+  }
+});
+
+app.delete("/userDlt", async (req, res) => {
+  try {
+    const User_Id = req.body?.id;
+
+    if (!User_Id) {
+      return res.status(400).send("ID is required in body");
+    }
+    const dltedRcrd = await RecordDlt(User_Id);
+
+    if (dltedRcrd === 0) {
+      return res.status(404).send("User Not Found");
+    }
+    res.send("Record Deleted Successfully");
+  } catch (err) {
+    res.status(400).send("Something went wrong: " + err.message);
   }
 });
 
